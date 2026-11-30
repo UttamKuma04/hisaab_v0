@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>हिसाब · Partner console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/hisaab.css?v=notice-2">
+<style>
+  header.masthead .wrap { max-width: none; padding: 14px 24px; }
+  .layout { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  nav.workers { flex: 1 1 280px; max-width: 320px; min-width: 0; padding: 24px 16px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+  @media (max-width: 760px) { nav.workers { max-width: none; padding: 16px; } }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { min-height: 34px; padding: 0 12px; border: 2px solid var(--ink); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #FFFFFF; }
+  ul.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  ul.list { gap: 0; border-top: 2px solid var(--ink); }
+  ul.list button { width: 100%; text-align: left; display: flex; justify-content: space-between; gap: 12px; padding: 12px 10px; border: none; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+  ul.list button:hover { background: var(--paper); }
+  ul.list button[aria-current="true"] { background: var(--surface); box-shadow: inset 4px 0 0 var(--accent); }
+  main.detail { flex: 999 1 640px; min-width: 0; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 24px; }
+  @media (max-width: 760px) { main.detail { padding: 8px 16px 48px; } }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .head h1 { margin: 0; font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.01em; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); border-top: var(--rule); }
+  .kpis > div { padding: 16px 20px; }
+  .kpis > div + div { border-left: 1px solid var(--line); }
+  .kpis .k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .kpis .v { font-family: var(--mono); font-size: 30px; font-weight: 600; }
+  @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpis > div:nth-child(3) { border-left: none; } .kpis > div:nth-child(-n+2) { border-bottom: 1px solid var(--line-soft); } }
+  .reminder { padding: 20px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .reminder + .reminder { border-top: 1px solid var(--line-soft); }
+  .reminder .when { flex: 0 0 150px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+  .reminder .what { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  blockquote.said { margin: 0; padding: 12px 16px; background: var(--paper); border-top: 2px solid var(--ink); font-family: var(--deva); font-size: 16px; white-space: pre-line; }
+  tr.flag td { background: var(--paper); }
+  .why { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-top: 2px solid var(--warn); background: var(--surface); }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .alert { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-top: 3px solid var(--alarm); background: var(--alarm-bg); color: var(--alarm); }
+  .placeholder { padding: 48px 24px; text-align: center; color: var(--faint); }
+  .board { padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+  @media (max-width: 760px) { .board { grid-template-columns: 1fr; } }
+  .board h3 { margin: 0 0 8px; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .meter { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; }
+  .meter > i { display: block; height: 8px; background: var(--line); }
+  .meter > i.on { background: var(--ink); }
+  .meter.full > i.on { background: var(--accent); }
+  ul.plain { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/console"><span class="brand-name">हिसाब</span><span class="brand-latin">PARTNER CONSOLE</span></a>
+    <div style="display: flex; align-items: center; gap: 20px; font-size: 15px">
+      <a href="/" style="color: var(--ink)">Call demo</a>
+      <a href="/logout" style="color: var(--ink)">Sign out</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="workers" aria-label="Workers">
+    <div class="field" style="gap: 6px">
+      <label for="q" style="font-size: 13px; color: var(--ink-2)">Find a worker</label>
+      <input class="input" id="q" type="search" placeholder="Name or phone" style="min-height: 44px; border-color: var(--field); font-size: 15px">
+    </div>
+    <div class="chips" role="group" aria-label="Filter">
+      <button class="chip" type="button" data-filter="owed" aria-pressed="true">Owed</button>
+      <button class="chip" type="button" data-filter="review" aria-pressed="false">Needs review</button>
+      <button class="chip" type="button" data-filter="card" aria-pressed="false">Ready for card</button>
+      <button class="chip" type="button" data-filter="all" aria-pressed="false">All</button>
+    </div>
+    <ul class="list" id="list"><li class="faint" style="padding: 12px">Loading…</li></ul>
+  </nav>
+  <main class="detail" id="detail"><div class="placeholder">Pick a worker.</div></main>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const day = (iso) => { const d = new Date(iso.length === 10 ? iso + "T00:00:00" : iso); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+  const stamp = (iso) => { const d = new Date(iso); return `${day(iso)} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+  const weekday = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  const tail = (p) => (p ? "…" + esc(p) : "");
+  const phone = (p) => /^\+91\d{10}$/.test(p) ? `+91 ${p.slice(3, 8)} ${p.slice(8)}` : p;
+  let workers = [], current = null, filter = "owed";
+
+  async function api(path, opts) {
+    const r = await fetch(path, opts);
+    if (r.status === 401) { location.href = "/login"; throw new Error("signed out"); }
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  }
+
+  function renderList() {
+    const q = $("q").value.trim().toLowerCase();
+    const shown = workers.filter((w) =>
+      (filter === "all" || (filter === "owed" ? w.owed > 0 : filter === "card" ? w.board_days >= 90 : w.to_review > 0)) &&
+      (!q || w.name.toLowerCase().includes(q) || w.phone.includes(q)));
+    $("list").innerHTML = shown.length ? shown.map((w) => `
+      <li><button type="button" data-id="${esc(w.id)}" aria-current="${w.id === current}">
+        <span><span style="display:block;font-weight:${w.id === current ? 600 : 500}">${esc(w.name)}</span>
+        <span class="num faint" style="display:block;font-size:12px">${esc(phone(w.phone))}</span></span>
+        <span style="text-align:right"><span class="num ${w.owed ? "owed" : ""}" style="display:block">${inr(w.owed)}</span>
+        <span style="display:block;font-size:12px;color:${w.to_review ? "var(--warn)" : "var(--faint)"}">${w.to_review ? w.to_review + " to review" : w.owed ? w.contractors + (w.contractors === 1 ? " contractor" : " contractors") : "settled"}</span></span>
+      </button></li>`).join("") : `<li class="faint" style="padding:12px">No workers match.</li>`;
+    $("list").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => show(b.dataset.id)));
+  }
+
+  function latestWord(l) {
+    if (!l) return `<span class="faint">No reminder yet</span>`;
+    if (l.kind === "promise") return `Promised${l.promised_date ? " by " + esc(weekday(l.promised_date)) : ""} · <span class="${l.confirmed ? "ok" : "faint"}">${l.confirmed ? "confirmed on call" : "not confirmed"}</span>`;
+    return esc({ says_paid: "Says already paid", dispute: "Disputes the claim", refuses: "Refuses to pay", threat: "Threatened · call the worker", unclear: "No clear answer" }[l.kind] || l.kind);
+  }
+
+  function reminderBlock(r) {
+    const x = r.response;
+    let head = `<span class="tag tag-plain">${esc(r.status)}</span>`;
+    if (x) {
+      const label = { promise: "Promise", says_paid: "Says paid", dispute: "Dispute", refuses: "Refuses", threat: "Threat", unclear: "Unclear" }[x.kind] || x.kind;
+      const cls = x.kind === "promise" ? "tag-ok" : x.kind === "unclear" ? "tag-plain" : "tag-warn";
+      head = `<span class="tag ${cls}" style="text-transform:uppercase;letter-spacing:.04em;font-weight:600">${esc(label)}</span>`;
+      if (x.kind === "promise") head += ` <strong>${inr(x.amount)}${x.promised_date ? " by " + esc(weekday(x.promised_date)) : ""}</strong> <span class="${x.confirmed_by_contractor ? "ok" : "faint"}" style="font-size:13px">· ${x.confirmed_by_contractor ? "confirmed when read back" : "not confirmed"}</span>`;
+      else if (x.reason) head += ` <span>${esc(x.reason)}</span>`;
+    } else if (r.reason) head += ` <span class="muted">${esc(r.reason)}</span>`;
+    const check = r.check ? (r.check === "verified" ? `<span class="ok" style="font-weight:500">matches the call</span>` : `<span style="color:var(--warn);font-weight:500" title="${esc(r.check_note)}">needs review</span>`) : `<span class="faint">pending</span>`;
+    const said = r.said ? `<details><summary>Full transcript</summary><blockquote class="said" style="margin-top:8px">${esc(r.said)}</blockquote></details>` : "";
+    return `<li class="reminder">
+      <div class="when"><span class="num">${esc(stamp(r.called_at || r.asked_at))}</span><span class="faint">to ${esc(r.contractor)} ${tail(r.phone?.replace("…",""))}</span></div>
+      <div class="what"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${head}</div>${said}
+        <div style="font-size:14px" class="muted">Checked by Claude: ${check}</div></div></li>`;
+  }
+
+  const DOCS = { age: "Proof of age", address: "Proof of Delhi address", work: "90-day work certificate" };
+  const STATUS = { registered: ["Registered", "tag-ok"], ready_to_register: ["Ready to register", "tag-ok"],
+    building_days: ["Building work days", "tag-warn"], not_eligible_age: ["Outside age 18–60", "tag-plain"] };
+
+  function boardCard(id, h) {
+    const [label, cls] = STATUS[h.status] || [h.status, "tag-plain"];
+    const facts = [h.age != null ? `Age ${h.age}` : "Age not told yet",
+      h.children_in_school == null ? "Children in school: not asked" : h.children_in_school ? "Children in school" : "No children in school"];
+    return `<section class="card"><div class="card-head"><h2>Welfare board · labour card</h2><span>Delhi construction workers' board · rules checked 30 Nov 2026</span></div>
+      <div class="board">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <span><span class="num" style="font-size:40px;font-weight:600">${h.days}</span><span class="faint num"> / ${h.needed} days</span></span>
+            <span class="tag ${cls}">${esc(label)}</span></div>
+          <div class="meter ${h.days >= h.needed ? "full" : ""}" role="meter" aria-valuemin="0" aria-valuemax="${h.needed}" aria-valuenow="${h.days}" aria-label="Work days in the last 12 months">${Array.from({ length: h.needed }, (_, i) => `<i class="${i < h.days ? "on" : ""}"></i>`).join("")}</div>
+          <div class="muted" style="font-size:14px">Distinct days of work in the last 12 months, from confirmed voice entries. ${esc(facts.join(" · "))}.</div>
+          <div><a class="btn ${h.days >= h.needed ? "btn-accent" : ""}" target="_blank" rel="noopener" href="/api/workers/${encodeURIComponent(id)}/packet">Registration packet</a></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div><h3>Still to bring</h3><ul class="plain">${h.missing_documents.length ? h.missing_documents.map((d) => `<li>${esc(DOCS[d] || d)}</li>`).join("") : `<li class="ok">Nothing: all documents in hand</li>`}</ul></div>
+          <div><h3>Benefits that fit</h3><ul class="plain">${h.benefits.slice(0, 4).map((b) => `<li><span${b.mine ? ` class="ok" style="font-weight:500"` : ""}>${esc(b.name)}</span> <span class="faint num" style="font-size:13px">${esc(b.amount)}</span></li>`).join("")}</ul></div>
+        </div>
+      </div></section>`;
+  }
+
+  function checkTag(c) {
+    return { verified: `<span class="tag tag-ok">Verified</span>`, needs_review: `<span class="tag tag-warn">Needs review</span>`,
+      reviewed: `<span class="tag tag-plain">Reviewed</span>`, demo: `<span class="tag tag-plain">Demo data</span>`,
+      checking: `<span class="tag tag-plain">Checking…</span>` }[c.status] || "";
+  }
+
+  function entryRows(d) {
+    return d.entries.map((e) => {
+      const x = e.entry, flagged = e.check.status === "needs_review";
+      const row = `<tr class="${flagged ? "flag" : ""}">
+        <td class="num">${esc(day(x.work_date))}</td><td>${esc(x.contractor_name)}</td>
+        <td>${esc([x.place, x.work].filter(Boolean).join(" · ") || "–")}</td>
+        <td class="right num">${inr(x.agreed_rate)}</td><td class="right num">${inr(x.paid_amount)}</td>
+        <td>${checkTag(e.check)}</td><td class="num faint">${esc(e.hash.slice(0, 12))}</td></tr>`;
+      const saidBlock = e.said ? `<blockquote class="said">${esc(e.said)}</blockquote>` : "";
+      if (flagged) return row + `<tr class="flag"><td colspan="7" style="border-top:none;padding-top:0">
+        <div class="why"><div style="font-size:13px;color:var(--warn)"><strong>Why flagged:</strong> ${esc(e.check.note)}</div>${saidBlock}
+        <div><button class="btn btn-small" type="button" data-review="${esc(e.hash)}">Mark reviewed</button></div></div></td></tr>`;
+      return row + (e.said ? `<tr><td colspan="7" style="border-top:none;padding-top:0"><details><summary>What was said</summary><div style="margin-top:8px">${saidBlock}</div></details></td></tr>` : "");
+    }).join("");
+  }
+
+  async function show(id) {
+    current = id; renderList();
+    $("detail").innerHTML = `<div class="placeholder">Loading…</div>`;
+    const d = await api(`/api/workers/${encodeURIComponent(id)}`);
+    const owing = d.contractors.filter((c) => c.owed > 0);
+    const top = owing[0];
+    const owed = owing.reduce((s, c) => s + c.owed, 0);
+    const unpaid = owing.reduce((s, c) => s + c.unpaid_days, 0);
+    const promised = top?.latest?.kind === "promise" && top.latest.promised_date ? day(top.latest.promised_date) : "–";
+    $("detail").innerHTML = `
+      ${d.threatened ? `<div class="alert" role="alert"><strong>A contractor threatened on a reminder call.</strong> Call the worker before anything else.</div>` : ""}
+      <section class="head">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1>${esc(d.worker.name)}</h1>
+            ${d.chain_intact ? `<span class="pill-ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Record intact</span>` : `<span class="pill-warn">Record altered</span>`}</div>
+          <div class="muted" style="font-size:14px">Speaks ${d.worker.language === "hi" ? "Hindi" : esc(d.worker.language)} · <span class="num">${esc(phone(d.worker.phone))}</span>${d.registered_at ? " · first call " + esc(day(d.registered_at)) : ""}</div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn" href="/api/workers/${encodeURIComponent(id)}/export">Export record</a>
+          ${top ? `<a class="btn btn-primary" target="_blank" rel="noopener" href="/api/workers/${encodeURIComponent(id)}/casefile?contractor=${encodeURIComponent(top.contractor)}">Open case file: ${esc(top.contractor)}</a>` : ""}
+        </div>
+      </section>
+      <section class="kpis" aria-label="Summary">
+        <div><div class="k">Owed</div><div class="v owed">${inr(owed)}</div></div>
+        <div><div class="k">Unpaid days</div><div class="v">${unpaid}</div></div>
+        <div><div class="k">Promised by</div><div class="v">${esc(promised)}</div></div>
+        <div><div class="k">Reminder calls left</div><div class="v">${top ? top.calls_left : "–"} <span style="font-size:16px" class="faint">${top ? "of 2" : ""}</span></div></div>
+      </section>
+      ${boardCard(id, d.haq)}
+      <section class="card"><div class="card-head"><h2>Owed by contractor</h2><span>From confirmed entries only</span></div>
+        <div class="scroll-x"><table class="grid" style="min-width:640px"><thead><tr><th>Contractor</th><th class="right">Days</th><th class="right">Agreed</th><th class="right">Paid</th><th class="right">Owed</th><th>Latest word</th></tr></thead>
+        <tbody>${d.contractors.map((c) => `<tr><td><strong>${esc(c.contractor)}</strong> <span class="num faint" style="font-size:12px">${tail(c.phone_tail)}</span>
+          ${c.owed ? `<div><a style="font-size:13px" target="_blank" rel="noopener" href="/api/workers/${encodeURIComponent(id)}/casefile?contractor=${encodeURIComponent(c.contractor)}">Case file</a></div>` : ""}</td>
+          <td class="right num">${c.days}</td><td class="right num">${inr(c.agreed)}</td><td class="right num">${inr(c.paid)}</td>
+          <td class="right num ${c.owed ? "owed" : ""}" style="font-weight:500">${inr(c.owed)}</td><td>${latestWord(c.latest)}</td></tr>`).join("") || `<tr><td colspan="6" class="faint">Nothing logged yet.</td></tr>`}</tbody></table></div></section>
+      <section class="card"><div class="card-head"><h2>Reminder calls</h2><span>Placed only with the worker's recorded yes · 10:00–19:00 IST</span></div>
+        ${d.reminders.length ? `<ol style="margin:0;padding:0;list-style:none">${d.reminders.map(reminderBlock).join("")}</ol>` : `<div class="placeholder" style="padding:24px">No reminders yet.</div>`}</section>
+      <section class="card"><div class="card-head"><h2>Day by day</h2><span>${d.entries.length} entries · newest first</span></div>
+        <div class="scroll-x"><table class="grid" style="min-width:760px"><thead><tr><th>Work date</th><th>Contractor</th><th>Site · work</th><th class="right">Agreed</th><th class="right">Paid</th><th>Check</th><th>Record id</th></tr></thead>
+        <tbody>${entryRows(d) || `<tr><td colspan="7" class="faint">No entries yet.</td></tr>`}</tbody></table></div></section>
+      <p class="faint" style="margin:0;font-size:13px">${d.event_count} events. Each record id is the SHA-256 of the entry and the record before it; the chain was re-checked when this page loaded.</p>`;
+    $("detail").querySelectorAll("[data-review]").forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true;
+      await api(`/api/workers/${encodeURIComponent(id)}/entries/${encodeURIComponent(b.dataset.review)}/reviewed`, { method: "POST" });
+      await refresh(); show(id);
+    }));
+  }
+
+  async function refresh() { workers = await api("/api/workers"); renderList(); }
+
+  document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+    filter = c.dataset.filter;
+    document.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+    renderList();
+  }));
+  $("q").addEventListener("input", renderList);
+  refresh().then(() => { if (workers[0]) show(workers[0].id); else $("detail").innerHTML = `<div class="placeholder">No workers yet. Try the call demo.</div>`; });
+})();
+</script>
+</body>
+</html>

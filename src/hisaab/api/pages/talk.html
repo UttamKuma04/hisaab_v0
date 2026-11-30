@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>हिसाब · Talk to Hisaab</title>
+<meta name="description" content="The work record that pays you: speak each day's work, get your wages and your labour card. A voice demo of Hisaab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/hisaab.css?v=notice-2">
+<style>
+  main.talk { display: flex; flex-direction: column; gap: 40px; padding-top: 40px; padding-bottom: 64px; }
+  .hero { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; }
+  .hero h1 { flex: 1 1 600px; margin: 0; font-weight: 800; font-size: 104px; line-height: 0.95; letter-spacing: -0.02em; }
+  .hero p { flex: 1 1 320px; margin: 0; font-size: 18px; line-height: 1.55; color: var(--ink-2); }
+
+  .tries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .try { border-top: 2px solid var(--ink); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .try .hi { font-size: 20px; line-height: 1.4; font-weight: 500; }
+  .try .what { font-size: 14px; color: var(--faint); }
+
+  .board { display: flex; flex-wrap: wrap; border: var(--rule); background: var(--surface); }
+  .call { flex: 1 1 620px; min-width: 0; padding: 24px 32px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .call-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .status { font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint); }
+  .status.live { color: var(--accent); }
+  .feed { display: flex; flex-direction: column; min-height: 320px; max-height: 520px; overflow-y: auto; }
+  .line { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .line .who { font-family: var(--deva); font-weight: 600; font-size: 14px; padding-top: 5px; color: var(--faint); }
+  .line .said { font-size: 20px; line-height: 1.45; }
+  .line.agent .said { color: var(--ink-2); }
+  .line.now { border-top: 3px solid var(--accent); padding: 14px 0; }
+  .line.now .who { color: var(--accent); font-weight: 600; padding-top: 8px; }
+  .line.now .said { font-size: 25px; line-height: 1.4; font-weight: 700; color: var(--accent); }
+  .line.ended { grid-template-columns: 1fr; border-top: 3px solid var(--ink); }
+  .line.ended .said { font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .empty { margin: auto 0; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; padding: 24px 0; border-top: 1px solid var(--line); }
+  .empty p { margin: 0; font-size: 18px; max-width: 480px; }
+
+  .writing { border-top: 2px solid var(--ink); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .writing-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .writing dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .writing dt { font-size: 13px; color: var(--faint); }
+  .writing dd { margin: 0; font-weight: 700; font-size: 19px; min-height: 28px; }
+  .writing dd.num { font-weight: 600; }
+  @media (max-width: 560px) { .writing dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .meter { display: flex; align-items: flex-end; gap: 4px; height: 28px; }
+  .meter span.bar { width: 5px; height: 6px; background: var(--ink); transition: height 120ms; }
+  .meter .label { margin-left: 10px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--muted); }
+  .buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  aside.record { flex: 1 1 320px; min-width: 0; border-left: var(--rule); display: flex; flex-direction: column; }
+  @media (max-width: 1000px) { aside.record { border-left: none; border-top: var(--rule); } }
+  .days { background: var(--accent); color: #FFFFFF; padding: 24px 28px; display: flex; flex-direction: column; gap: 6px; }
+  .days .big { font-weight: 800; font-size: 112px; line-height: 0.9; font-variant-numeric: tabular-nums; }
+  .days .of { font-size: 17px; }
+  .cells { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; margin-top: 8px; }
+  .cells span { display: block; height: 8px; background: rgba(255, 255, 255, 0.28); }
+  .cells span.on { background: #FFFFFF; }
+  .days a { color: #FFFFFF; font-weight: 700; margin-top: 8px; align-self: flex-start; }
+  .owing { padding: 24px 28px; display: flex; flex-direction: column; gap: 4px; border-top: var(--rule); }
+  .owing .amount { font-family: var(--mono); font-weight: 600; font-size: 44px; line-height: 1.05; }
+  .owing .who { font-size: 17px; }
+
+  .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .how > div { border-top: var(--rule); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .how .n { font-weight: 800; font-size: 40px; line-height: 1; }
+  .how .t { font-weight: 700; font-size: 19px; }
+  .how .d { font-size: 15px; color: var(--ink-2); }
+  footer.bottom { border-top: var(--rule); }
+  footer.bottom .wrap { padding-top: 18px; padding-bottom: 18px; font-size: 14px; color: var(--faint); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) {
+    .hero h1 { font-size: 64px; }
+    .tries, .how { grid-template-columns: 1fr; gap: 16px; }
+    .call { padding: 20px 16px 24px; }
+    .line { grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
+    .days, .owing { padding: 20px 16px; }
+    .days .big { font-size: 88px; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="brand-name">हिसाब</span><span class="brand-latin">HISAAB · WORK RECORD</span></a>
+    <nav style="display: flex; gap: 24px; align-items: center; font-size: 16px">
+      <a href="#how" style="color: var(--ink)">कैसे काम करता है</a>
+      <a class="btn btn-primary" href="/login">Partner console</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap talk">
+  <section class="hero">
+    <h1>आपका काम,<br>आपका हक़।</h1>
+    <p>The work record that pays you. You are <strong id="worker-name">Mukul</strong>, a mason in Delhi: say today's work in one sentence and Hisaab writes it down, reads it back and keeps it. Every day logged is proof of wages a contractor owes, and counts toward the 90 days that register a construction worker with Delhi's welfare board.</p>
+  </section>
+
+  <section class="tries" aria-label="Try saying">
+    <div class="try"><span class="label"><span lang="hi">बोलकर देखिए</span> · 1</span><span class="hi">आज <span class="c-hi">उत्तम</span> ठेकेदार के लिए चिनाई की, पाँच सौ बोले थे, कुछ नहीं मिला।</span><span class="what">Log today's work</span></div>
+    <div class="try"><span class="label"><span lang="hi">बोलकर देखिए</span> · 2</span><span class="hi">मुझे सरकार से क्या मिल सकता है?</span><span class="what">Where you stand with the welfare board</span></div>
+    <div class="try"><span class="label"><span lang="hi">बोलकर देखिए</span> · 3</span><span class="hi"><span class="c-hi">उत्तम</span> को याद दिला दो।</span><span class="what">A recorded reminder call to the contractor (only demo phones ring)</span></div>
+  </section>
+
+  <div class="board">
+    <section class="call" aria-label="Call">
+      <div class="call-top">
+        <span class="label"><span lang="hi">कॉल</span> · <span class="w-name">Mukul</span> · <span id="worker-phone">+91 90000 00001</span></span>
+        <span class="status" id="status" role="status"><span id="status-text">NOT CONNECTED</span> <span id="timer"></span></span>
+      </div>
+
+      <div class="feed" id="feed" aria-live="polite">
+        <div class="empty" id="empty">
+          <p>कॉल शुरू कीजिए और माइक की इजाज़त दीजिए। हिसाब पहले बोलेगा। <span class="muted">Start the call and allow the microphone; Hisaab speaks first, in Hindi.</span></p>
+          <button class="btn btn-accent" id="start" type="button">कॉल शुरू करें · Start the call</button>
+          <div class="error" id="error" hidden></div>
+        </div>
+      </div>
+
+      <div class="writing" id="heard" hidden>
+        <div class="writing-head"><span class="label"><span lang="hi">लिखा जा रहा है</span> · Being written</span><span class="label" id="heard-state"></span></div>
+        <dl>
+          <div><dt>Contractor</dt><dd id="h-contractor">–</dd></div>
+          <div><dt>Work</dt><dd id="h-work">–</dd></div>
+          <div><dt>Agreed</dt><dd class="num" id="h-agreed">–</dd></div>
+          <div><dt>Paid</dt><dd class="num" id="h-paid">–</dd></div>
+        </dl>
+      </div>
+
+      <div class="controls">
+        <div class="meter" aria-hidden="true" id="meter">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          <span class="label" id="meter-label">Idle</span>
+        </div>
+        <div class="buttons">
+          <button class="btn" id="mute" type="button" disabled aria-pressed="false"><span id="mute-label">Mute</span></button>
+          <button class="btn btn-primary" id="end" type="button" disabled>कॉल खत्म करें</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="record" aria-label="The record">
+      <div class="days" id="days" hidden>
+        <span class="label"><span lang="hi">लेबर कार्ड · काम के दिन</span></span>
+        <span class="big" id="board-days">–</span>
+        <span class="of">of <span id="board-needed">90</span> work days in the last 12 months</span>
+        <div class="cells" id="cells" aria-hidden="true"></div>
+        <a href="/api/talk/packet" target="_blank" rel="noopener">Registration packet →</a>
+      </div>
+      <div class="owing">
+        <span class="label"><span lang="hi">बाकी</span> · Owed</span>
+        <span class="amount" id="owed-amount">–</span>
+        <span class="who" id="owed-who">Loading the record…</span>
+        <a href="/login" style="margin-top: 6px; align-self: flex-start">See the full record</a>
+      </div>
+    </aside>
+  </div>
+
+  <section class="how" id="how" aria-label="How it works">
+    <div><span class="n">१</span><span class="t">दिन का काम बोलिए</span><span class="d">Who you worked for, the rate, what was paid. Hisaab reads it back; amounts are spoken by code, never guessed by a model.</span></div>
+    <div><span class="n">२</span><span class="t">नब्बे दिन, लेबर कार्ड</span><span class="d">The logged days become the work certificate Delhi's welfare board asks for, with a packet to print. Registration costs ₹25.</span></div>
+    <div><span class="n">३</span><span class="t">पैसे नहीं मिले? याद दिलाएँ</span><span class="d">With your yes, Hisaab calls the contractor on a recorded line and asks when he will pay.</span></div>
+  </section>
+</main>
+
+<footer class="bottom">
+  <div class="wrap">
+    <span>Demo data. Your voice is processed only to run this demo.</span>
+    <span>Calls are recorded and say so.</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.24.1/dist/livekit-client.umd.js"></script>
+<script>
+(() => {
+  const LK = window.LivekitClient;
+  const $ = (id) => document.getElementById(id);
+  const inr = (n) => "₹" + Number(n).toLocaleString("en-IN");
+  let room = null, timer = null, startedAt = 0, muted = false, workerName = "Mukul";
+
+  for (let i = 0; i < 90; i++) $("cells").append(document.createElement("span"));
+
+  function showDays(days, needed = 90) {
+    $("days").hidden = false;
+    $("board-days").textContent = days;
+    $("board-needed").textContent = needed;
+    $("cells").querySelectorAll("span").forEach((c, i) => c.classList.toggle("on", i < days));
+  }
+
+  async function loadLedger() {
+    try {
+      const d = await (await fetch("/api/talk/ledger")).json();
+      if (d.voice_ready === false && $("start")) {
+        $("start").disabled = true;
+        $("start").textContent = "Voice keys not set";
+        $("empty").querySelector("p").textContent = "Voice calls need the LiveKit, Sarvam and Cartesia keys listed in .env.example. The record, the registration packet and the partner console work without them.";
+      }
+      if (!d.worker) { $("owed-who").textContent = "No demo record yet."; return; }
+      workerName = d.worker.name;
+      document.querySelectorAll(".w-name").forEach((e) => (e.textContent = workerName));
+      $("worker-name").textContent = workerName;
+      if (d.haq) showDays(d.haq.days, d.haq.needed);
+      const top = d.owing[0];
+      $("owed-amount").textContent = top ? inr(top.owed) : "₹0";
+      $("owed-who").textContent = top ? `${top.contractor} ठेकेदार · ${top.days} days unpaid` : "Nobody owes anything right now.";
+    } catch { $("owed-who").textContent = "Could not load the record."; }
+  }
+
+  function setStatus(text, live) {
+    $("status-text").textContent = text;
+    $("status").classList.toggle("live", !!live);
+  }
+
+  function addLine(who, text, cls) {
+    $("empty")?.remove();
+    if (who === "agent") $("feed").querySelectorAll(".line.now").forEach((l) => l.classList.remove("now"));
+    const line = document.createElement("div");
+    line.className = "line " + (cls || (who === "agent" ? "agent now" : "you"));
+    const label = document.createElement("span"); label.className = "who";
+    label.textContent = who === "agent" ? "हिसाब" : who === "you" ? workerName : "";
+    const said = document.createElement("span"); said.className = "said"; said.textContent = text;
+    line.append(label, said);
+    $("feed").append(line);
+    $("feed").scrollTop = $("feed").scrollHeight;
+  }
+
+  const STAGES = { name: "telling your name", capture: "listening", confirm: "awaiting your yes",
+    remind_who: "which contractor", remind_number: "contractor's number",
+    remind_consent: "awaiting your yes to call", haq_offer: "90 days reached",
+    haq_age: "asking your age", haq_children: "asking about school", done: "done" };
+
+  function showState(s) {
+    if (s.flow !== "daily_log") return;
+    const d = s.draft || {};
+    $("heard").hidden = false;
+    $("h-contractor").textContent = d.contractor_name || "–";
+    $("h-work").textContent = d.work ? d.work[0].toUpperCase() + d.work.slice(1) : "–";
+    $("h-agreed").textContent = d.agreed_rate != null ? inr(d.agreed_rate) : "–";
+    $("h-paid").textContent = d.paid_amount != null ? inr(d.paid_amount) : "–";
+    const saved = s.saved > 0;
+    $("heard-state").textContent = saved ? "saved to the record" : (STAGES[s.stage] || "");
+    $("heard-state").style.color = saved ? "var(--ok)" : (s.stage === "confirm" ? "var(--accent)" : "");
+    if (s.board_days != null) showDays(s.board_days);
+    if (saved || s.reminders_booked) loadLedger();
+  }
+
+  function animateMeter(level, label) {
+    document.querySelectorAll("#meter .bar").forEach((b) => {
+      b.style.height = (level ? 6 + Math.round(Math.random() * 20 * level) : 6) + "px";
+    });
+    $("meter-label").textContent = label;
+  }
+
+  async function start() {
+    $("start").disabled = true;
+    $("error").hidden = true;
+    setStatus("CONNECTING…");
+    try {
+      const r = await fetch("/api/talk/start", { method: "POST" });
+      if (!r.ok) throw new Error((await r.json()).detail || "Could not start the call.");
+      const { url, token } = await r.json();
+      room = new LK.Room({ adaptiveStream: true });
+      room.on(LK.RoomEvent.TrackSubscribed, (track) => {
+        if (track.kind === "audio") document.body.append(track.attach());
+      });
+      room.on(LK.RoomEvent.ActiveSpeakersChanged, (speakers) => {
+        const agent = speakers.some((p) => p.identity.startsWith("agent"));
+        const me = speakers.some((p) => p.isLocal);
+        animateMeter(agent || me ? 1 : 0, agent ? "Hisaab is speaking" : me ? "You're speaking" : "Listening…");
+      });
+      room.on(LK.RoomEvent.Disconnected, endUi);
+      room.registerTextStreamHandler("lk.transcription", async (reader, info) => {
+        const text = (await reader.readAll()).trim();
+        if (!text || reader.info.attributes?.["lk.transcription_final"] !== "true") return;
+        addLine(info.identity.startsWith("agent") ? "agent" : "you", text);
+      });
+      room.registerTextStreamHandler("hisaab.state", async (reader) => {
+        try { showState(JSON.parse(await reader.readAll())); } catch {}
+      });
+      await room.connect(url, token);
+      $("end").disabled = false;
+      await room.localParticipant.setMicrophoneEnabled(true);
+      startedAt = Date.now();
+      timer = setInterval(() => {
+        const s = Math.floor((Date.now() - startedAt) / 1000);
+        $("timer").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+      }, 1000);
+      setStatus("LIVE", true);
+      animateMeter(0, "Listening…");
+      $("mute").disabled = false;
+      const empty = $("empty");
+      if (empty) { empty.querySelector("p").textContent = "जुड़ गए। हिसाब अभी बोलेगा। Connected: Hisaab will greet you in a moment."; $("start").remove(); }
+    } catch (e) {
+      setStatus("NOT CONNECTED");
+      $("error").textContent = e.message.includes("Permission") ? "Microphone access was blocked. Allow it in the browser and try again." : e.message;
+      $("error").hidden = false;
+      $("start").disabled = false;
+      if (room) room.disconnect();
+    }
+  }
+
+  function endUi() {
+    clearInterval(timer);
+    setStatus("CALL ENDED");
+    animateMeter(0, "Call ended");
+    $("mute").disabled = true;
+    $("feed").querySelectorAll(".line.now").forEach((l) => l.classList.remove("now"));
+    addLine("", "कॉल खत्म · Call ended" + ($("timer").textContent ? " · " + $("timer").textContent : ""), "ended");
+    const again = $("end").cloneNode(false);
+    again.id = "end"; again.disabled = false; again.className = "btn btn-accent"; again.textContent = "फिर से कॉल करें · Call again";
+    again.addEventListener("click", () => location.reload());
+    $("end").replaceWith(again);
+    setTimeout(loadLedger, 1500);
+  }
+
+  $("start").addEventListener("click", start);
+  $("end").addEventListener("click", () => room && room.disconnect());
+  $("mute").addEventListener("click", async () => {
+    muted = !muted;
+    await room.localParticipant.setMicrophoneEnabled(!muted);
+    $("mute").setAttribute("aria-pressed", String(muted));
+    $("mute-label").textContent = muted ? "Unmute" : "Mute";
+  });
+  loadLedger();
+})();
+</script>
+</body>
+</html>
