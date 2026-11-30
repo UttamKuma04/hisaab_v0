@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+deploy/agent.secrets.env
+livekit.toml
+
+# Local state
+data/
+*.db
+*.db-*
+*.log
+
+# Written by provisioning
+deploy/.eip
+deploy/.host
+deploy/.instance
+deploy/.sg
+
+# Working notes, media and editor state
+docs/
+HISAAB_ARCHITECTURE.md
+deploy/DEPLOY.md
+.claude/
+.DS_Store
