@@ -1,0 +1,50 @@
+# docker compose up            -> the app on http://localhost:8000, no keys needed
+# docker compose --profile voice up   -> also the voice agent (needs the keys in .env)
+#
+# With no .env the talk page, the worker's record, the registration packet and the partner
+# console all work; starting a voice call says which keys are missing.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: deploy/api.Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HISAAB_DB_PATH: /data/hisaab.db
+      # Partner console sign-in for a local run; set CONSOLE_PASSWORD in .env to change it.
+      CONSOLE_PASSWORD: ${CONSOLE_PASSWORD:-hisaab-demo}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-local-service-token}
+    # Seed the demo worker (89 days of work, ₹2,500 owed) once, then serve.
+    command: >
+      sh -c "uv run --no-sync python scripts/seed_demo.py --contractor Uttam &&
+             exec uv run --no-sync uvicorn hisaab.api.app:app --host 0.0.0.0 --port 8000"
+    volumes:
+      - hisaab-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  agent:
+    profiles: ["voice"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      API_URL: http://web:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-local-service-token}
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  hisaab-data:
